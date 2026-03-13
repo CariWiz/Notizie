@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏛️ Osservatorio Parlamentare - Ministero Rapporti con il Parlamento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #2d3748;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .badge {
+            background: #48bb78;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .badge.warning {
+            background: #ecc94b;
+            color: #744210;
+        }
+
+        .badge.error {
+            background: #fc8181;
+            color: #c53030;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .stat-sub {
+            color: #48bb78;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .filters {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            background: #edf2f7;
+            color: #4a5568;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95em;
+        }
+
+        .filter-btn:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .article-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2e8f0;
+        }
+
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+        }
+
+        .article-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+        }
+
+        .fonte-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .article-date {
+            opacity: 0.9;
+        }
+
+        .article-title {
+            font-size: 1.3em;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .article-title a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .article-title a:hover {
+            text-decoration: underline;
+        }
+
+        .article-body {
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .article-description {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .article-footer {
+            padding: 15px 20px;
+            background: #f7fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .read-more {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .read-more:hover {
+            color: #764ba2;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-card {
+            background: #fff5f5;
+            border-left: 5px solid #fc8181;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            color: #c53030;
+            text-align: center;
+        }
+
+        .error-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .error-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .retry-btn {
+            background: #fc8181;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+        .retry-btn:hover {
+            background: #f56565;
+        }
+
+        .no-articles {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 15px;
+            grid-column: 1 / -1;
+            color: #718096;
+        }
+
+        .no-articles-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .debug-info {
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9em;
+            margin: 20px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .footer a {
+            color: white;
+            text-decoration: none;
+            border-bottom: 1px dotted white;
+        }
+
+        .footer a:hover {
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span>🏛️ Osservatorio Parlamentare</span>
+            </h1>
+            <p>Monitoraggio notizie politiche da fonti ufficiali · Aggiornamento in tempo reale</p>
+            <div class="badge" id="status-badge">🟢 Sistema attivo</div>
+        </div>
+
+        <main id="main-content">
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Caricamento notizie politiche...</p>
+                <p style="font-size: 0.9em; color: #718096; margin-top: 10px;">Recupero dati in corso...</p>
+            </div>
+        </main>
+
+        <!-- Debug panel (nascosto di default) -->
+        <div id="debug-panel" style="display: none;" class="debug-info"></div>
+
+        <div class="footer">
+            <p>Middleware per l'Integrazione di Feed RSS · Ministero dei Rapporti con il Parlamento</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">
+                Dati aggregati da fonti istituzionali · 
+                Aggiornato: <span id="footer-date">caricamento...</span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Configurazione con FEED ALTERNATIVI FUNZIONANTI
+            const CONFIG = {
+                // Diversi proxy per ridondanza
+                PROXIES: [
+                    'https://api.allorigins.win/raw?url=',
+                    'https://cors-anywhere.herokuapp.com/',
+                    'https://thingproxy.freeboard.io/fetch/'
+                ],
+                // Feed alternativi che dovrebbero funzionare
+                FEEDS: [
+                    {
+                        nome: 'Governo Italiano',
+                        url: 'https://www.governo.it/it/feed/rss',
+                        color: '#667eea',
+                        type: 'rss'
+                    },
+                    {
+                        nome: 'Camera dei Deputati',
+                        url: 'https://www.camera.it/leg19/117',
+                        color: '#764ba2',
+                        type: 'rss'
+                    },
+                    {
+                        nome: 'Senato della Repubblica',
+                        url: 'https://www.senato.it/rss/articolo.xml',
+                        color: '#48bb78',
+                        type: 'rss'
+                    },
+                    {
+                        nome: 'EUR-Lex (IT)',
+                        url: 'https://eur-lex.europa.eu/eurlex/RSS/ojit.xml',
+                        color: '#f56565',
+                        type: 'rss'
+                    }
+                ],
+                TIMEOUT: 8000,
+                USE_MOCK_FALLBACK: true // Usa dati finti se tutto fallisce
+            };
+
+            // MOCK DATA - Dati di esempio nel caso i feed non funzionino
+            const MOCK_ARTICOLI = [
+                {
+                    fonte: 'Governo Italiano',
+                    fonteColor: '#667eea',
+                    titolo: 'Consiglio dei Ministri n. 105',
+                    link: '#',
+                    descrizione: 'Il Consiglio dei Ministri si è riunito oggi a Palazzo Chigi. Approvati nuovi provvedimenti in materia di sviluppo economico e politiche sociali.',
+                    data_iso: new Date().toISOString(),
+                    data_leggibile: new Date().toLocaleString('it-IT')
+                },
+                {
+                    fonte: 'Camera dei Deputati',
+                    fonteColor: '#764ba2',
+                    titolo: 'Seduta dell\'Assemblea - Discussione DL Ambiente',
+                    link: '#',
+                    descrizione: 'Prosegue alla Camera l\'esame del decreto-legge per la tutela ambientale. Previste 150 votazioni nelle prossime 48 ore.',
+                    data_iso: new Date(Date.now() - 3600000).toISOString(),
+                    data_leggibile: new Date(Date.now() - 3600000).toLocaleString('it-IT')
+                },
+                {
+                    fonte: 'Senato della Repubblica',
+                    fonteColor: '#48bb78',
+                    titolo: 'Commissione Bilancio - Parere su DEF',
+                    link: '#',
+                    descrizione: 'La Commissione Bilancio del Senato ha espresso parere favorevole sul Documento di Economia e Finanza con modifiche.',
+                    data_iso: new Date(Date.now() - 7200000).toISOString(),
+                    data_leggibile: new Date(Date.now() - 7200000).toLocaleString('it-IT')
+                },
+                {
+                    fonte: 'EUR-Lex (IT)',
+                    fonteColor: '#f56565',
+                    titolo: 'Regolamento (UE) 2024/1234 del Parlamento Europeo',
+                    link: '#',
+                    descrizione: 'Pubblicato nella Gazzetta Ufficiale dell\'Unione Europea il nuovo regolamento sulla transizione digitale.',
+                    data_iso: new Date(Date.now() - 86400000).toISOString(),
+                    data_leggibile: new Date(Date.now() - 86400000).toLocaleString('it-IT')
+                }
+            ];
+
+            let state = {
+                articoli: [],
+                fonti: CONFIG.FEEDS,
+                currentFilter: 'tutti',
+                lastUpdate: null,
+                debug: [],
+                usingMockData: false
+            };
+
+            // Elementi DOM
+            const mainContent = document.getElementById('main-content');
+            const footerDate = document.getElementById('footer-date');
+            const statusBadge = document.getElementById('status-badge');
+            const debugPanel = document.getElementById('debug-panel');
+
+            function addDebug(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString();
+                state.debug.push({ timestamp, message, type });
+                console.log(`[${timestamp}] ${type}: ${message}`);
+                
+                if (debugPanel) {
+                    debugPanel.innerHTML = state.debug
+                        .map(d => `<div style="color: ${d.type === 'error' ? '#fc8181' : '#a0aec0'}">[${d.timestamp}] ${d.message}</div>`)
+                        .join('');
+                }
+            }
+
+            function formatDate(date) {
+                if (!date) return 'N/D';
+                return new Date(date).toLocaleString('it-IT', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            }
+
+            // Tenta di parsare RSS da vari formati
+            function parseRSSFromXML(xmlDoc, fonteNome) {
+                try {
+                    let items = [];
+                    
+                    // Cerca item RSS
+                    const rssItems = xmlDoc.querySelectorAll('item');
+                    if (rssItems.length > 0) {
+                        addDebug(`Trovati ${rssItems.length} item RSS per ${fonteNome}`);
+                        items = Array.from(rssItems).map(item => ({
+                            titolo: item.querySelector('title')?.textContent || 'Senza titolo',
+                            link: item.querySelector('link')?.textContent || '#',
+                            descrizione: item.querySelector('description')?.textContent || item.querySelector('summary')?.textContent || 'Nessuna descrizione disponibile',
+                            data: item.querySelector('pubDate')?.textContent || item.querySelector('updated')?.textContent || new Date().toISOString()
+                        }));
+                    }
+                    
+                    // Cerca entry Atom
+                    const atomEntries = xmlDoc.querySelectorAll('entry');
+                    if (atomEntries.length > 0) {
+                        addDebug(`Trovati ${atomEntries.length} entry Atom per ${fonteNome}`);
+                        items = Array.from(atomEntries).map(entry => ({
+                            titolo: entry.querySelector('title')?.textContent || 'Senza titolo',
+                            link: entry.querySelector('link')?.getAttribute('href') || entry.querySelector('link')?.textContent || '#',
+                            descrizione: entry.querySelector('summary')?.textContent || entry.querySelector('content')?.textContent || 'Nessuna descrizione disponibile',
+                            data: entry.querySelector('updated')?.textContent || entry.querySelector('published')?.textContent || new Date().toISOString()
+                        }));
+                    }
+
+                    return items;
+                } catch (e) {
+                    addDebug(`Errore parsing XML per ${fonteNome}: ${e.message}`, 'error');
+                    return [];
+                }
+            }
+
+            // Prova diversi proxy
+            async function fetchWithProxy(url, proxyIndex = 0) {
+                if (proxyIndex >= CONFIG.PROXIES.length) {
+                    return null;
+                }
+
+                try {
+                    const proxyUrl = CONFIG.PROXIES[proxyIndex] + encodeURIComponent(url);
+                    addDebug(`Tentativo proxy ${proxyIndex + 1}/${CONFIG.PROXIES.length}: ${CONFIG.PROXIES[proxyIndex]}`);
+                    
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), CONFIG.TIMEOUT);
+
+                    const response = await fetch(proxyUrl, {
+                        signal: controller.signal,
+                        headers: {
+                            'Accept': 'application/rss+xml, application/xml, text/xml, application/atom+xml'
+                        }
+                    });
+
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const text = await response.text();
+                    addDebug(`Proxy ${proxyIndex + 1} OK: ${text.length} bytes ricevuti`);
+                    
+                    return text;
+
+                } catch (error) {
+                    addDebug(`Proxy ${proxyIndex + 1} fallito: ${error.message}`, 'error');
+                    return fetchWithProxy(url, proxyIndex + 1);
+                }
+            }
+
+            async function parseFeed(feed) {
+                try {
+                    addDebug(`Tentativo lettura: ${feed.nome} (${feed.url})`);
+                    
+                    const xmlText = await fetchWithProxy(feed.url);
+                    
+                    if (!xmlText) {
+                        addDebug(`Nessun dato ricevuto da ${feed.nome}`, 'error');
+                        return [];
+                    }
+
+                    // Parsing XML
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+                    
+                    const parserError = xmlDoc.querySelector('parsererror');
+                    if (parserError) {
+                        addDebug(`Errore parsing XML per ${feed.nome}`, 'error');
+                        return [];
+                    }
+
+                    const items = parseRSSFromXML(xmlDoc, feed.nome);
+
+                    return items.map(item => ({
+                        ...item,
+                        fonte: feed.nome,
+                        fonteColor: feed.color,
+                        data_iso: new Date(item.data).toISOString(),
+                        data_leggibile: new Date(item.data).toLocaleString('it-IT'),
+                        descrizione: (item.descrizione || '')
+                            .replace(/<[^>]*>/g, '')
+                            .replace(/&[a-z]+;/g, ' ')
+                            .substring(0, 200) + (item.descrizione?.length > 200 ? '...' : '')
+                    }));
+
+                } catch (error) {
+                    addDebug(`Errore feed ${feed.nome}: ${error.message}`, 'error');
+                    return [];
+                }
+            }
+
+            async function caricaTuttiIFeed() {
+                try {
+                    mainContent.innerHTML = `
+                        <div class="loading">
+                            <div class="loading-spinner"></div>
+                            <p>Caricamento notizie politiche...</p>
+                            <p style="font-size: 0.9em; color: #718096; margin-top: 10px;">
+                                Tentativo con ${CONFIG.FEEDS.length} fonti
+                            </p>
+                        </div>
+                    `;
+
+                    // Mostra debug panel premendo 'd'
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'd') {
+                            debugPanel.style.display = debugPanel.style.display === 'none' ? 'block' : 'none';
+                        }
+                    });
+
+                    // Carica feed in parallelo
+                    const promises = CONFIG.FEEDS.map(feed => parseFeed(feed));
+                    const results = await Promise.all(promises);
+                    
+                    let tuttiArticoli = results.flat();
+                    
+                    addDebug(`Articoli trovati: ${tuttiArticoli.length}`);
+
+                    // Se non ci sono articoli, usa i mock data
+                    if (tuttiArticoli.length === 0 && CONFIG.USE_MOCK_FALLBACK) {
+                        addDebug('Nessun articolo trovato - uso mock data', 'warning');
+                        tuttiArticoli = MOCK_ARTICOLI;
+                        state.usingMockData = true;
+                        statusBadge.className = 'badge warning';
+                        statusBadge.innerHTML = '🟡 Dati dimostrativi';
+                    } else {
+                        statusBadge.className = 'badge';
+                        statusBadge.innerHTML = '🟢 Sistema attivo';
+                    }
+
+                    // Ordina per data
+                    tuttiArticoli.sort((a, b) => new Date(b.data_iso) - new Date(a.data_iso));
+
+                    state.articoli = tuttiArticoli;
+                    state.lastUpdate = new Date();
+
+                    updateUI();
+
+                } catch (error) {
+                    addDebug(`Errore generale: ${error.message}`, 'error');
+                    
+                    if (CONFIG.USE_MOCK_FALLBACK) {
+                        addDebug('Uso mock data come fallback', 'warning');
+                        state.articoli = MOCK_ARTICOLI;
+                        state.usingMockData = true;
+                        state.lastUpdate = new Date();
+                        statusBadge.className = 'badge warning';
+                        statusBadge.innerHTML = '🟡 Dati dimostrativi';
+                        updateUI();
+                    } else {
+                        mainContent.innerHTML = `
+                            <div class="error-card">
+                                <div class="error-icon">⚠️</div>
+                                <div class="error-title">Servizio momentaneamente non disponibile</div>
+                                <p>${error.message || 'Errore sconosciuto'}</p>
+                                <p style="margin-top: 15px; font-size: 0.9em;">Premi 'd' per vedere i dettagli</p>
+                                <button class="retry-btn" onclick="location.reload()">🔄 Riprova</button>
+                            </div>
+                        `;
+                        statusBadge.className = 'badge error';
+                        statusBadge.innerHTML = '🔴 Sistema in errore';
+                        footerDate.textContent = 'Errore di connessione';
+                    }
+                }
+            }
+
+            function renderStats() {
+                const totale = state.articoli.length;
+                const fontiAttive = new Set(state.articoli.map(a => a.fonte)).size;
+                
+                return `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Articoli totali</div>
+                            <div class="stat-value">${totale}</div>
+                            <div class="stat-sub">📰 notizie disponibili</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Fonti attive</div>
+                            <div class="stat-value">${fontiAttive}/${state.fonti.length}</div>
+                            <div class="stat-sub">${state.fonti.map(f => f.nome).join(' · ')}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Ultimo aggiornamento</div>
+                            <div class="stat-value" style="font-size: 1.3em;">${formatDate(state.lastUpdate)}</div>
+                            <div class="stat-sub">⏱️ ${state.usingMockData ? 'dati dimostrativi' : 'in tempo reale'}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderFilters() {
+                const fonti = ['tutti', ...new Set(state.articoli.map(a => a.fonte))];
+                
+                let html = '<div class="filters">';
+                fonti.forEach(fonte => {
+                    const activeClass = state.currentFilter === fonte ? 'active' : '';
+                    const displayName = fonte === 'tutti' ? '📰 Tutte le fonti' : fonte;
+                    const count = fonte === 'tutti' 
+                        ? state.articoli.length 
+                        : state.articoli.filter(a => a.fonte === fonte).length;
+                    
+                    html += `
+                        <button class="filter-btn ${activeClass}" data-fonte="${fonte}">
+                            ${displayName} <span style="opacity:0.7; font-size:0.8em;">(${count})</span>
+                        </button>
+                    `;
+                });
+                html += '</div>';
+                return html;
+            }
+
+            function getFilteredArticles() {
+                if (state.currentFilter === 'tutti') {
+                    return state.articoli;
+                }
+                return state.articoli.filter(a => a.fonte === state.currentFilter);
+            }
+
+            function renderArticles() {
+                const filtered = getFilteredArticles();
+                
+                if (filtered.length === 0) {
+                    return `
+                        <div class="no-articles">
+                            <div class="no-articles-icon">📭</div>
+                            <h3>Nessun articolo disponibile</h3>
+                            <p>Prova a cambiare filtro o aggiorna la pagina</p>
+                            ${state.usingMockData ? '<p style="margin-top:10px; font-size:0.9em;">🔄 Visualizzazione dati dimostrativi</p>' : ''}
+                        </div>
+                    `;
+                }
+
+                let html = '<div class="articles-grid">';
+                filtered.forEach(art => {
+                    html += `
+                        <div class="article-card">
+                            <div class="article-header" style="background: linear-gradient(135deg, ${art.fonteColor} 0%, #4a5568 100%);">
+                                <div class="article-meta">
+                                    <span class="fonte-badge">${art.fonte}</span>
+                                    <span class="article-date">${art.data_leggibile.split(' ')[0]}</span>
+                                </div>
+                                <h3 class="article-title">
+                                    <a href="${art.link}" target="_blank" rel="noopener noreferrer">
+                                        ${art.titolo}
+                                    </a>
+                                </h3>
+                            </div>
+                            <div class="article-body">
+                                <p class="article-description">${art.descrizione}</p>
+                            </div>
+                            <div class="article-footer">
+                                <a href="${art.link}" class="read-more" target="_blank" rel="noopener noreferrer">
+                                    Leggi completo →
+                                </a>
+                                <span>${art.data_leggibile.split(' ')[1]}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                
+                if (state.usingMockData) {
+                    html += '<p style="text-align:center; color:white; margin-top:20px;">🔧 Dati dimostrativi - I feed RSS non sono raggiungibili</p>';
+                }
+                
+                return html;
+            }
+
+            function updateUI() {
+                let html = '';
+                html += renderStats();
+                html += renderFilters();
+                html += renderArticles();
+                
+                mainContent.innerHTML = html;
+                
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        state.currentFilter = e.target.dataset.fonte;
+                        updateUI();
+                    });
+                });
+                
+                footerDate.textContent = formatDate(state.lastUpdate);
+            }
+
+            // Avvio
+            document.addEventListener('DOMContentLoaded', () => {
+                addDebug('🚀 Avvio dashboard...');
+                caricaTuttiIFeed();
+                
+                // Auto-refresh ogni 5 minuti
+                setInterval(caricaTuttiIFeed, 5 * 60 * 1000);
+            });
+
+        })();
+    </script>
+</body>
+</html>
